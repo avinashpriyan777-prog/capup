@@ -1,0 +1,12 @@
+🎓 Final Capstone Complete! Excited to share my **Career & Study AI Copilot** built for Module 06 of the Codomax Generative AI Internship!
+
+This project brings together every core GenAI engineering pillar from the internship into one deployed application:
+1️⃣ LLM API Integration: Multi-provider Gemini & OpenAI support with `.env` secret management, retries, and real-time token/USD cost tracking.
+2️⃣ Prompt Engineering: Structured RCIC prompt templates enforcing strict JSON outputs for ATS resume bullet optimization and mock interview quizzes.
+3️⃣ RAG (Retrieval-Augmented Generation): Document ingestion, overlapping chunking, cosine-similarity vector retrieval, and source-cited Q&A.
+4️⃣ Tool Calling & Database State: Connected a persistent SQLite study-goal tracker alongside specialized career & quiz tools.
+5️⃣ AI Agent Orchestration: Multi-step `Understand → Decide → Tool → Process → Respond` loop with execution trace and safety guardrails.
+
+Grateful to Codomax for a hands-on, structured Generative AI internship journey!
+
+#GenerativeAI #CapstoneProject #RAG #AIAgents #PromptEngineering #LLM #Python #Streamlit #Codomax #AIInternship
