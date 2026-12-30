@@ -3,127 +3,332 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Career & Study AI Copilot — GenAI Capstone</title>
+  <title>AI Interview & Job-Readiness Copilot — Avinash Priyadarshan</title>
   <style>
-    :root { --bg:#0b1120; --card:#162033; --border:#2b3a55; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --btn:#0284c7; --ok:#34d399; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-    body { background:var(--bg); color:var(--text); min-height:100vh; padding:24px; }
-    .wrap { max-width:1100px; margin:0 auto; display:grid; gap:18px; }
-    header { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
-    header h1 { font-size:1.3rem; }
-    header p { font-size:0.85rem; color:var(--muted); margin-top:4px; }
-    .pills { display:flex; flex-wrap:wrap; gap:6px; }
-    .pill { background:#0f172a; border:1px solid var(--border); color:var(--accent); font-size:0.75rem; padding:4px 10px; border-radius:999px; }
-    .grid { display:grid; grid-template-columns:280px 1fr; gap:18px; }
-    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; }
-    label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px; }
-    input, select, textarea { width:100%; background:#0b1120; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:0.86rem; }
-    button { background:var(--btn); color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:600; cursor:pointer; font-size:0.85rem; }
-    button:hover { background:var(--accent); color:#0b1120; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
-    .tab { background:#0f172a; color:var(--muted); border:1px solid var(--border); }
-    .tab.active { background:var(--btn); color:white; border-color:var(--btn); }
-    .box { background:#0b1120; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.86rem; white-space:pre-wrap; line-height:1.5; max-height:360px; overflow-y:auto; }
-    .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.78rem; }
-    .stats div { background:#0b1120; border:1px solid var(--border); border-radius:8px; padding:8px; }
-    .stats strong { display:block; color:var(--ok); font-size:0.95rem; }
-    @media (max-width:850px) { .grid { grid-template-columns:1fr; } }
+    :root {
+      --bg: #090e1a;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --border: #26344b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --btn: #0284c7;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --btn: #0284c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; transition: background .2s, color .2s; }
+    .container { max-width: 1220px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .header-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill { background: var(--surface-2); border: 1px solid var(--border); color: var(--accent); font-size: 0.74rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .link-btn {
+      text-decoration: none; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+    }
+    .link-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .layout { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .section-title { font-size: 0.95rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.84rem;
+    }
+    textarea { resize: vertical; line-height: 1.4; }
+    button {
+      background: var(--btn); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 0.84rem;
+    }
+    button:hover { opacity: 0.92; }
+    button.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .file-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .file-label { font-size: 0.73rem; color: var(--accent); cursor: pointer; text-decoration: underline; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.74rem; color: var(--muted); }
+    .stat-box strong { display: block; font-size: 0.96rem; color: var(--ok); margin-top: 2px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .tab-btn { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px; font-size: 0.82rem; }
+    .tab-btn.active { background: var(--btn); color: #fff; border-color: var(--btn); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 0.75rem; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .score-banner {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: grid; gap: 10px;
+    }
+    .bar-bg { width: 100%; height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .3s ease; }
+    .skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .skill-tag { display: inline-block; font-size: 0.74rem; padding: 3px 8px; border-radius: 6px; margin: 2px; font-weight: 600; }
+    .tag-ok { background: rgba(16,185,129,.16); color: var(--ok); border: 1px solid rgba(16,185,129,.35); }
+    .tag-miss { background: rgba(245,158,11,.15); color: var(--warn); border: 1px solid rgba(245,158,11,.35); }
+    .out-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; }
+    .citation { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 0.8rem; }
+    .sim-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 600; color: var(--accent); }
+    .step-card { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 0.83rem; }
+    .step-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--accent-2); margin-bottom: 4px; }
+    .q-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .task-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; margin-top: 8px; font-size: 0.84rem; }
+    .task-done { text-decoration: line-through; color: var(--muted); }
+    .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .arch-node { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.79rem; }
+    .arch-node strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    @media (max-width: 900px) { .layout, .skill-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="container">
     <header>
-      <div>
-        <h1>🎓 Career & Study AI Copilot — Codomax GenAI Capstone</h1>
-        <p>Unified Generative AI Application integrating all 5 internship pillars</p>
+      <div class="brand">
+        <h1>🎯 AI Interview & Job-Readiness Copilot</h1>
+        <p>Resume + Target Job Description → Gap Analysis (Dual-Doc RAG) → ATS Tailor (JSON) → Mock Interview → Agent Prep Plan · Built by Avinash Priyadarshan</p>
       </div>
-      <div class="pills">
+      <div class="header-right">
         <span class="pill">LLM API</span>
-        <span class="pill">Prompt Engineering</span>
-        <span class="pill">RAG + Citations</span>
+        <span class="pill">Prompt JSON</span>
+        <span class="pill">Dual-Doc RAG</span>
         <span class="pill">Tool Calling</span>
-        <span class="pill">AI Agent Loop</span>
+        <span class="pill">AI Agent</span>
+        <a class="link-btn" href="https://github.com/avinashpriyan777-prog/codomax-genai-capstone" target="_blank" rel="noopener">GitHub Repo ↗</a>
+        <button type="button" class="ghost" id="themeBtn">☀️ Theme</button>
       </div>
     </header>
 
-    <div class="grid">
-      <aside class="panel">
-        <h2 style="font-size:0.95rem;">⚙️ API & Telemetry</h2>
+    <div class="layout">
+      <aside class="card">
+        <div class="section-title"><span>⚙️ Inputs & Telemetry</span></div>
+
         <div>
-          <label for="provider">Provider</label>
+          <label for="provider">LLM Provider</label>
           <select id="provider">
-            <option value="demo">Interactive Demo Mode (No Key)</option>
+            <option value="demo">Interactive Demo Mode (Instant)</option>
             <option value="gemini">Google Gemini API</option>
             <option value="openai">OpenAI API</option>
           </select>
         </div>
         <div id="keyWrap" style="display:none;">
-          <label for="apiKey">API Key (browser memory only)</label>
+          <label for="apiKey">API Key (stays in browser memory only)</label>
           <input id="apiKey" type="password" placeholder="Paste Gemini or OpenAI key..." />
         </div>
-        <div class="stats">
-          <div><span>In Tokens</span><strong id="inTok">0</strong></div>
-          <div><span>Out Tokens</span><strong id="outTok">0</strong></div>
-          <div><span>RAG Chunks</span><strong id="chunkCnt">0</strong></div>
-          <div><span>Est. Cost</span><strong id="cost">$0.00000</strong></div>
-        </div>
+
         <div>
-          <label for="kbNotes">Knowledge Base Notes (RAG)</label>
-          <textarea id="kbNotes" rows="7">RAG reduces hallucinations by grounding LLM outputs in retrieved document chunks with source citations.
-ATS resume bullets should follow Action Verb + Technical Implementation + Measurable Impact without fabricating numbers.
-AI Agents follow a multi-step loop: Understand Task -> Decide Action -> Use Tool -> Process Result -> Respond.
-Transformer self-attention computes softmax(QK^T / sqrt(d_k))V across all tokens in parallel.</textarea>
-          <button type="button" id="reindexBtn" style="margin-top:8px;width:100%;">Re-Index RAG Knowledge Base</button>
+          <div class="file-row">
+            <label for="resumeTxt" style="margin:0;">Candidate Resume</label>
+            <label class="file-label" for="resumeFile">Upload .txt/.md</label>
+            <input id="resumeFile" type="file" accept=".txt,.md" style="display:none;" />
+          </div>
+          <textarea id="resumeTxt" rows="6">Computer Science student passionate about Python, Generative AI, and backend apps.
+Projects:
+- Built a Python chatbot using LLM APIs to answer user questions.
+- Created prompt templates to summarize meeting notes and draft emails.
+- Worked on a document Q&A prototype using chunking and similarity search.
+Skills: Python, Git, SQL, REST APIs, Prompt Engineering, Streamlit, HTML, CSS, JavaScript</textarea>
+        </div>
+
+        <div>
+          <div class="file-row">
+            <label for="jdTxt" style="margin:0;">Target Job Description (JD)</label>
+            <label class="file-label" for="jdFile">Upload .txt/.md</label>
+            <input id="jdFile" type="file" accept=".txt,.md" style="display:none;" />
+          </div>
+          <textarea id="jdTxt" rows="6">Role: Junior Generative AI Engineer
+Requirements:
+- Design and ship Python LLM applications using Gemini or OpenAI APIs with error handling and cost control.
+- Build RAG pipelines with chunking, vector databases, embeddings, and citation grounding.
+- Apply Prompt Engineering (JSON schemas, few-shot prompting, and evaluation).
+- Develop multi-step AI Agents with tool calling, SQLite state memory, and guardrails.
+- Deploy interactive Streamlit or web UIs with automated unit tests and Git workflows.</textarea>
+        </div>
+
+        <button type="button" id="analyzeBtn">🔍 Index & Analyze JD Fit</button>
+
+        <div class="stats">
+          <div class="stat-box">In Tokens<strong id="inTok">0</strong></div>
+          <div class="stat-box">Out Tokens<strong id="outTok">0</strong></div>
+          <div class="stat-box">RAG Chunks<strong id="chunkCnt">0</strong></div>
+          <div class="stat-box">Est. Cost<strong id="cost">$0.00000</strong></div>
         </div>
       </aside>
 
-      <main class="panel">
+      <main class="card">
         <div class="tabs">
-          <button type="button" class="tab active" data-tab="agent">🤖 AI Agent Copilot</button>
-          <button type="button" class="tab" data-tab="rag">📚 Document RAG Q&A</button>
-          <button type="button" class="tab" data-tab="ats">🛠️ ATS Resume & Quiz (JSON)</button>
+          <button type="button" class="tab-btn active" data-tab="fit">📊 JD Match & RAG Q&A</button>
+          <button type="button" class="tab-btn" data-tab="ats">✍️ ATS Bullet Tailor</button>
+          <button type="button" class="tab-btn" data-tab="interview">🎤 Mock Interview Coach</button>
+          <button type="button" class="tab-btn" data-tab="agent">🤖 AI Agent Autopilot</button>
+          <button type="button" class="tab-btn" data-tab="prep">✅ Prep Checklist & Architecture</button>
         </div>
 
-        <section id="tab-agent">
-          <label for="agentInput">Multi-Step Agent Goal (try: "Add study goal: Practice RAG system design with High priority and quiz me on Transformers")</label>
-          <div style="display:flex;gap:8px;">
-            <input id="agentInput" value="Add study goal: Practice RAG system design with High priority and quiz me on Transformers" />
-            <button type="button" id="runAgentBtn">Run Agent</button>
+        <!-- TAB 1: JD Match & RAG -->
+        <section id="tab-fit">
+          <div class="score-banner">
+            <div class="section-title">
+              <span>Resume ↔ Target JD Match Score</span>
+              <strong id="matchPct" style="color:var(--ok);font-size:1.1rem;">0%</strong>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="matchBar" style="width:0%;"></div></div>
+            <div class="skill-grid">
+              <div><label>Matched JD Skills</label><div id="matchedSkills"></div></div>
+              <div><label>Missing Skill Gaps</label><div id="missingSkills"></div></div>
+            </div>
           </div>
-          <div id="agentOut" class="box" style="margin-top:10px;">Click "Run Agent" to inspect the multi-step execution trace and tool outputs.</div>
+
+          <div style="margin-top:14px;">
+            <label>Quick RAG Prompts (Dual-Doc Grounded Search)</label>
+            <div class="chips">
+              <span class="chip" data-rag="Where does my resume match the job description and what is missing?">Compare resume vs. JD</span>
+              <span class="chip" data-rag="What RAG and vector database skills are required by the JD?">Check RAG requirements</span>
+              <span class="chip" data-rag="Which AI agent and guardrail experience should I highlight?">Check Agent requirements</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <input id="ragInput" value="Where does my resume match the job description and what is missing?" />
+              <button type="button" id="runRagBtn">Ask RAG</button>
+            </div>
+            <div id="ragOut" class="out-box" style="margin-top:10px;">Click "Ask RAG" to search across both your Resume and Target JD with citation scores.</div>
+            <div id="ragCitations"></div>
+          </div>
         </section>
 
-        <section id="tab-rag" style="display:none;">
-          <label for="ragInput">Ask a question grounded in your Knowledge Base notes:</label>
-          <div style="display:flex;gap:8px;">
-            <input id="ragInput" value="How does RAG reduce hallucinations and how should I write ATS bullets?" />
-            <button type="button" id="runRagBtn">Ask RAG</button>
-          </div>
-          <div id="ragOut" class="box" style="margin-top:10px;">RAG retrieval results and citations will appear here.</div>
-        </section>
-
+        <!-- TAB 2: ATS Bullet Tailor -->
         <section id="tab-ats" style="display:none;">
-          <label for="atsInput">Raw Resume Bullet (Structured JSON Prompt Engineering):</label>
-          <div style="display:flex;gap:8px;">
-            <input id="atsInput" value="Built a python chatbot using RAG and LLM APIs." />
-            <button type="button" id="runAtsBtn">Optimize (JSON)</button>
+          <label>Sample Weak Bullets (Click to Load)</label>
+          <div class="chips">
+            <span class="chip" data-ats="Built a Python chatbot using LLM APIs to answer user questions.">Chatbot bullet</span>
+            <span class="chip" data-ats="Worked on a document Q&A prototype using chunking and similarity search.">RAG bullet</span>
+            <span class="chip" data-ats="Created prompt templates to summarize meeting notes and draft emails.">Prompting bullet</span>
           </div>
-          <div id="atsOut" class="box" style="margin-top:10px;">Structured JSON ATS optimization output will appear here.</div>
+          <label for="atsInput">Paste Your Resume Bullet</label>
+          <div style="display:flex;gap:8px;">
+            <input id="atsInput" value="Built a Python chatbot using LLM APIs to answer user questions." />
+            <button type="button" id="runAtsBtn">Tailor to JD (JSON)</button>
+          </div>
+          <div id="atsOut" class="out-box" style="margin-top:10px;">Structured JSON rewrite tailored to your missing JD keywords will appear here.</div>
+        </section>
+
+        <!-- TAB 3: Mock Interview Coach -->
+        <section id="tab-interview" style="display:none;">
+          <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;">
+            <div style="flex:1;min-width:220px;">
+              <label for="quizTopic">Focus Area (leave blank to auto-target your JD skill gaps)</label>
+              <input id="quizTopic" placeholder="e.g., RAG Hallucinations, AI Agent Guardrails, LLM Cost Control" />
+            </div>
+            <button type="button" id="genQuizBtn">🎤 Generate Gap-Targeted Questions</button>
+          </div>
+          <div id="quizContainer"></div>
+
+          <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+            <label for="practiceQ">Practice & Evaluate Your Answer</label>
+            <select id="practiceQ" style="margin-bottom:8px;">
+              <option>How do you prevent hallucinations in a RAG pipeline when the document lacks an answer?</option>
+              <option>What guardrails make an AI Agent safe compared to an unconstrained loop?</option>
+              <option>How do you manage LLM API errors, latency, and cost in production?</option>
+            </select>
+            <textarea id="practiceAns" rows="3" placeholder="Type your interview answer here (mention mechanisms like similarity thresholds, citations, max_steps, retries, or token budgets)..."></textarea>
+            <button type="button" id="evalAnsBtn" style="margin-top:8px;">Evaluate Answer (JSON Rubric)</button>
+            <div id="evalOut" class="out-box" style="margin-top:8px;display:none;"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: AI Agent Autopilot -->
+        <section id="tab-agent" style="display:none;">
+          <label>1-Click Agent Scenarios</label>
+          <div class="chips">
+            <span class="chip" data-agent="Analyze my JD gaps, add missing skills to my prep checklist, and quiz me on my weakest area">Full Gap-to-Prep Plan</span>
+            <span class="chip" data-agent="Tailor my resume bullet for RAG and explain how to defend it in an interview">Tailor + Defend Bullet</span>
+            <span class="chip" data-agent="Add task: Practice 2-minute Capstone Architecture Demo with High priority">Add Prep Task</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="agentInput" value="Analyze my JD gaps, add missing skills to my prep checklist, and quiz me on my weakest area" />
+            <button type="button" id="runAgentBtn">Run Agent Loop</button>
+          </div>
+          <div id="agentTrace" style="margin-top:10px;">
+            <div class="out-box">Click "Run Agent Loop" to watch the AI Agent execute: Understand Task → Decide Action → Use Tool → Process Result → Respond.</div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Prep Checklist & Architecture -->
+        <section id="tab-prep" style="display:none;">
+          <div class="section-title">
+            <span>Interview Prep Checklist (Saved in Browser)</span>
+            <button type="button" id="downloadReportBtn">⬇ Download Readiness Report (.md)</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <input id="newTaskInput" placeholder="Add a custom interview prep task..." style="flex:2;min-width:200px;" />
+            <select id="newTaskPrio" style="flex:1;min-width:110px;">
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
+            </select>
+            <button type="button" id="addTaskBtn">Add</button>
+          </div>
+          <div id="taskList"></div>
+
+          <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;">
+            <div class="section-title"><span>🗺️ 5-Pillar System Architecture</span></div>
+            <div class="arch-grid">
+              <div class="arch-node"><strong>1. Dual-Doc RAG</strong>Chunks Resume & JD, computes TF-IDF cosine vectors, returns cited evidence.</div>
+              <div class="arch-node"><strong>2. Prompt Engineering</strong>RCIC templates enforce strict JSON outputs for ATS rewrites & answer rubrics.</div>
+              <div class="arch-node"><strong>3. LLM API Layer</strong>Supports Gemini, OpenAI & Demo fallback with token & USD cost telemetry.</div>
+              <div class="arch-node"><strong>4. Tools & Persistence</strong>JD Gap Analyzer, Answer Evaluator, Checklist DB (`localStorage`/SQLite), Report Export.</div>
+              <div class="arch-node"><strong>5. AI Agent Loop</strong>Multi-step planner with safety guardrails (`Understand → Decide → Tool → Process → Respond`).</div>
+            </div>
+          </div>
         </section>
       </main>
     </div>
   </div>
 
   <script>
+    const SKILLS = [
+      "python", "llm", "gemini", "openai", "rag", "embeddings", "vector",
+      "chunking", "prompt engineering", "json", "evaluation", "agents",
+      "tool calling", "sql", "sqlite", "streamlit", "rest apis", "git",
+      "unit tests", "error handling", "cost control", "guardrails"
+    ];
+
     const providerEl = document.getElementById("provider");
     const keyWrap = document.getElementById("keyWrap");
     const apiKeyEl = document.getElementById("apiKey");
+    const resumeEl = document.getElementById("resumeTxt");
+    const jdEl = document.getElementById("jdTxt");
+
     let chunks = [];
-    let tasks = [{ id: 1, title: "Review Transformer Self-Attention", priority: "High", status: "done" }];
+    let idf = {};
     let telemetry = { inTok: 0, outTok: 0, cost: 0 };
+    let tasks = JSON.parse(localStorage.getItem("codomax_prep_tasks") || "null") || [
+      { id: 1, title: "Prepare 2-minute RAG & Agent architecture walkthrough", prio: "High", done: false },
+      { id: 2, title: "Quantify GenAI internship bullets for ATS", prio: "High", done: true }
+    ];
 
     const estTok = (t) => Math.max(1, Math.ceil((t || "").length / 4));
     const tokenize = (t) => (t.toLowerCase().match(/[a-z0-9]+/g) || []);
+
+    function saveTasks() {
+      localStorage.setItem("codomax_prep_tasks", JSON.stringify(tasks));
+      renderTasks();
+    }
 
     function addUsage(inT, outT) {
       const rate = providerEl.value === "demo" ? [0, 0] : [0.15, 0.60];
@@ -135,26 +340,86 @@ Transformer self-attention computes softmax(QK^T / sqrt(d_k))V across all tokens
       document.getElementById("cost").textContent = `$${telemetry.cost.toFixed(5)}`;
     }
 
-    function indexKB() {
-      const lines = document.getElementById("kbNotes").value.split(/\n+/).map(s => s.trim()).filter(Boolean);
-      chunks = lines.map((text, i) => ({ id: `kb#c${i}`, text, tokens: new Set(tokenize(text)) }));
+    function chunkText(src, text, size = 320, overlap = 60) {
+      const clean = text.replace(/\s+/g, " ").trim();
+      const out = [];
+      let start = 0;
+      while (start < clean.length) {
+        let end = Math.min(start + size, clean.length);
+        out.push({ id: `${src}#c${out.length}`, source: src, text: clean.slice(start, end).trim() });
+        if (end >= clean.length) break;
+        start = Math.max(end - overlap, start + 1);
+      }
+      return out;
+    }
+
+    function indexDocs() {
+      const raw = [
+        ...chunkText("resume", resumeEl.value),
+        ...chunkText("job_description", jdEl.value)
+      ];
+      const df = {};
+      const tokenized = raw.map(c => tokenize(c.text));
+      tokenized.forEach(toks => new Set(toks).forEach(w => { df[w] = (df[w] || 0) + 1; }));
+      const n = Math.max(1, raw.length);
+      idf = {};
+      Object.keys(df).forEach(w => { idf[w] = Math.log((1 + n) / (1 + df[w])) + 1; });
+
+      chunks = raw.map((c, idx) => {
+        const toks = tokenized[idx];
+        const tf = {};
+        toks.forEach(w => { tf[w] = (tf[w] || 0) + 1; });
+        const vec = {};
+        Object.keys(tf).forEach(w => { vec[w] = (tf[w] / Math.max(1, toks.length)) * idf[w]; });
+        return { ...c, vec };
+      });
       document.getElementById("chunkCnt").textContent = chunks.length;
     }
 
-    function retrieveKB(query) {
-      const qToks = tokenize(query);
+    function retrieve(query, topK = 4) {
+      const toks = tokenize(query);
+      if (!toks.length || !chunks.length) return [];
+      const tf = {};
+      toks.forEach(w => { tf[w] = (tf[w] || 0) + 1; });
+      const qVec = {};
+      Object.keys(tf).forEach(w => { qVec[w] = (tf[w] / toks.length) * (idf[w] || 1); });
+      const qNorm = Math.sqrt(Object.values(qVec).reduce((s, v) => s + v * v, 0));
+
       return chunks.map(c => {
-        const overlap = qToks.filter(w => c.tokens.has(w)).length;
-        const score = qToks.length ? overlap / Math.sqrt(qToks.length * Math.max(1, c.tokens.size)) : 0;
+        let dot = 0;
+        Object.keys(qVec).forEach(w => { dot += qVec[w] * (c.vec[w] || 0); });
+        const cNorm = Math.sqrt(Object.values(c.vec).reduce((s, v) => s + v * v, 0));
+        const score = qNorm && cNorm ? dot / (qNorm * cNorm) : 0;
         return { ...c, score: Number(score.toFixed(3)) };
-      }).filter(x => x.score >= 0.1).sort((a, b) => b.score - a.score).slice(0, 3);
+      }).filter(x => x.score >= 0.08).sort((a, b) => b.score - a.score).slice(0, topK);
     }
 
-    async function callLLM(systemPrompt, userPrompt, jsonMode = false) {
+    function analyzeFit() {
+      const jdL = jdEl.value.toLowerCase();
+      const resL = resumeEl.value.toLowerCase();
+      let req = SKILLS.filter(s => jdL.includes(s));
+      if (!req.length) req = ["python", "rag", "prompt engineering", "agents", "unit tests"];
+      const matched = req.filter(s => resL.includes(s));
+      const missing = req.filter(s => !resL.includes(s));
+      const pct = Math.round((matched.length / Math.max(1, req.length)) * 100);
+
+      document.getElementById("matchPct").textContent = `${pct}%`;
+      document.getElementById("matchBar").style.width = `${pct}%`;
+      document.getElementById("matchedSkills").innerHTML = matched.length
+        ? matched.map(s => `<span class="skill-tag tag-ok">✓ ${s}</span>`).join("")
+        : '<span style="color:var(--muted);font-size:0.8rem;">None detected</span>';
+      document.getElementById("missingSkills").innerHTML = missing.length
+        ? missing.map(s => `<span class="skill-tag tag-miss">+ ${s}</span>`).join("")
+        : '<span class="skill-tag tag-ok">Full coverage!</span>';
+
+      return { pct, req, matched, missing };
+    }
+
+    async function callLLM(sys, user, jsonMode = false) {
       const p = providerEl.value;
       const key = apiKeyEl.value.trim();
       if (p === "demo" || !key) {
-        addUsage(estTok(systemPrompt + userPrompt), 45);
+        addUsage(estTok(sys + user), 65);
         return null;
       }
       if (p === "gemini") {
@@ -162,15 +427,15 @@ Transformer self-attention computes softmax(QK^T / sqrt(d_k))V across all tokens
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            systemInstruction: { parts: [{ text: sys }] },
+            contents: [{ role: "user", parts: [{ text: user }] }],
             generationConfig: { temperature: 0.25, ...(jsonMode ? { responseMimeType: "application/json" } : {}) }
           })
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.error?.message || "Gemini error");
+        if (!r.ok) throw new Error(d.error?.message || "Gemini API error");
         const txt = d.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        addUsage(estTok(systemPrompt + userPrompt), estTok(txt));
+        addUsage(estTok(sys + user), estTok(txt));
         return txt;
       }
       const r = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -179,84 +444,260 @@ Transformer self-attention computes softmax(QK^T / sqrt(d_k))V across all tokens
         body: JSON.stringify({
           model: "gpt-4o-mini",
           temperature: 0.25,
-          messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
+          messages: [{ role: "system", content: sys }, { role: "user", content: user }],
           ...(jsonMode ? { response_format: { type: "json_object" } } : {})
         })
       });
       const d = await r.json();
-      if (!r.ok) throw new Error(d.error?.message || "OpenAI error");
+      if (!r.ok) throw new Error(d.error?.message || "OpenAI API error");
       const txt = d.choices?.[0]?.message?.content || "";
-      addUsage(estTok(systemPrompt + userPrompt), estTok(txt));
+      addUsage(estTok(sys + user), estTok(txt));
       return txt;
     }
+
+    // Event bindings
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+    });
 
     providerEl.addEventListener("change", () => {
       keyWrap.style.display = providerEl.value === "demo" ? "none" : "block";
     });
 
-    document.querySelectorAll(".tab").forEach(btn => {
+    document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        ["agent", "rag", "ats"].forEach(id => {
+        ["fit", "ats", "interview", "agent", "prep"].forEach(id => {
           document.getElementById(`tab-${id}`).style.display = btn.dataset.tab === id ? "block" : "none";
         });
       });
     });
 
-    document.getElementById("reindexBtn").addEventListener("click", indexKB);
+    function bindUpload(inputId, targetEl) {
+      document.getElementById(inputId).addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => { targetEl.value = String(reader.result || ""); indexDocs(); analyzeFit(); };
+        reader.readAsText(f);
+      });
+    }
+    bindUpload("resumeFile", resumeEl);
+    bindUpload("jdFile", jdEl);
+
+    document.getElementById("analyzeBtn").addEventListener("click", () => { indexDocs(); analyzeFit(); });
+
+    document.querySelectorAll("[data-rag]").forEach(c => c.addEventListener("click", () => {
+      document.getElementById("ragInput").value = c.dataset.rag;
+    }));
+    document.querySelectorAll("[data-ats]").forEach(c => c.addEventListener("click", () => {
+      document.getElementById("atsInput").value = c.dataset.ats;
+    }));
+    document.querySelectorAll("[data-agent]").forEach(c => c.addEventListener("click", () => {
+      document.getElementById("agentInput").value = c.dataset.agent;
+    }));
 
     document.getElementById("runRagBtn").addEventListener("click", async () => {
+      indexDocs();
+      const gap = analyzeFit();
       const q = document.getElementById("ragInput").value.trim();
-      const hits = retrieveKB(q);
+      const hits = retrieve(q, 4);
+      const citBox = document.getElementById("ragCitations");
       if (!hits.length) {
-        document.getElementById("ragOut").textContent = "Grounded Refusal: No matching evidence in Knowledge Base.";
+        document.getElementById("ragOut").textContent = "Grounded Refusal: No matching evidence found in your Resume or Target JD.";
+        citBox.innerHTML = "";
         return;
       }
       const ctx = hits.map(h => `[${h.id}] ${h.text}`).join("\n");
       try {
-        const live = await callLLM("Answer strictly using Context and cite [kb#cX].", `Context:\n${ctx}\n\nQuestion: ${q}`);
-        const ans = live || `Grounded Synthesis [${hits[0].id}]: ${hits[0].text}`;
-        document.getElementById("ragOut").textContent = `${ans}\n\n--- Retrieved Chunks ---\n` + hits.map(h => `[${h.id} | score=${h.score}] ${h.text}`).join("\n");
+        const live = await callLLM("Answer using ONLY Resume and JD Context. Cite [source#cX].", `Context:\n${ctx}\n\nQuestion: ${q}`);
+        document.getElementById("ragOut").textContent = live ||
+          `Grounded Analysis [${hits[0].id}]: ${hits[0].text}\n\nJD Match: ${gap.pct}% · Missing Skills: ${gap.missing.join(", ") || "None"}`;
+        citBox.innerHTML = hits.map(h => `
+          <div class="citation">
+            <div class="sim-row"><span>${h.id}</span><span>Similarity: ${(h.score * 100).toFixed(0)}%</span></div>
+            <div class="bar-bg" style="height:6px;margin-bottom:6px;"><div class="bar-fill" style="width:${Math.min(100, Math.round(h.score * 140))}%;"></div></div>
+            <div>${h.text}</div>
+          </div>`).join("");
       } catch (e) { document.getElementById("ragOut").textContent = `Error: ${e.message}`; }
     });
 
     document.getElementById("runAtsBtn").addEventListener("click", async () => {
-      const bullet = document.getElementById("atsInput").value.trim();
+      const gap = analyzeFit();
+      const raw = document.getElementById("atsInput").value.trim();
+      const targetKws = [...gap.missing, ...gap.matched].slice(0, 5);
       try {
-        const live = await callLLM("Return valid JSON with keys: improved_bullet, ats_keywords, feedback.", `Optimize ATS resume bullet: ${bullet}`, true);
+        const live = await callLLM(
+          "Return valid JSON only with keys: improved_bullet, targeted_keywords, rationale. Never fabricate numbers; use [X%].",
+          `Target JD keywords: ${targetKws.join(", ")}\nRewrite bullet: ${raw}`,
+          true
+        );
         const out = live ? JSON.parse(live) : {
-          improved_bullet: `Engineered ${bullet.replace(/\.$/, "").toLowerCase()} with structured prompt validation and citation-grounded RAG, reducing errors by [X%].`,
-          ats_keywords: ["Generative AI", "RAG", "LLM APIs", "Python", "Prompt Engineering"],
-          feedback: "Strong action verb + technical stack + placeholder metric."
+          improved_bullet: `Engineered and deployed ${raw.replace(/\.$/, "").toLowerCase()} integrating ${targetKws.slice(0, 3).join(", ")}, error handling, and unit-tested validation, improving reliability by [X%].`,
+          targeted_keywords: targetKws,
+          rationale: "Upgraded opening verb, injected missing JD keywords, and kept metrics honest with [X%]."
         };
         document.getElementById("atsOut").textContent = JSON.stringify(out, null, 2);
       } catch (e) { document.getElementById("atsOut").textContent = `Error: ${e.message}`; }
     });
 
-    document.getElementById("runAgentBtn").addEventListener("click", async () => {
-      const goal = document.getElementById("agentInput").value.trim();
-      const trace = [{ stage: "Understand Task", detail: goal }];
-      const lower = goal.toLowerCase();
-      if (lower.includes("add")) {
-        const task = { id: tasks.length + 1, title: goal.slice(0, 60), priority: lower.includes("high") ? "High" : "Medium", status: "pending" };
-        tasks.push(task);
-        trace.push({ stage: "Decide Action", detail: "Call add_study_task" }, { stage: "Use Tool", tool: "add_study_task" }, { stage: "Process Result", result: task });
-      }
-      if (lower.includes("quiz") || lower.includes("interview")) {
-        const quiz = { q: "Explain Transformer self-attention and RAG hallucination mitigation.", a: "Self-attention weighs token relationships in parallel; RAG grounds answers in retrieved citations." };
-        trace.push({ stage: "Decide Action", detail: "Call interview_quiz_tool" }, { stage: "Use Tool", tool: "interview_quiz_tool" }, { stage: "Process Result", result: quiz });
-      }
-      const ragHits = retrieveKB(goal);
-      if (ragHits.length) {
-        trace.push({ stage: "Decide Action", detail: "Query RAG Knowledge Base" }, { stage: "Process Result", citations: ragHits.map(h => h.id) });
-      }
-      trace.push({ stage: "Respond", detail: `Completed ${trace.length - 1} steps. Active study tasks: ${tasks.length}.` });
-      addUsage(estTok(goal), 65);
-      document.getElementById("agentOut").textContent = trace.map(s => JSON.stringify(s)).join("\n");
+    document.getElementById("genQuizBtn").addEventListener("click", async () => {
+      const gap = analyzeFit();
+      const topic = document.getElementById("quizTopic").value.trim() || gap.missing.slice(0, 2).join(", ") || "RAG & AI Agents";
+      const box = document.getElementById("quizContainer");
+      try {
+        const live = await callLLM(
+          "Return valid JSON with keys: focus_topic, questions (array of {q, model_answer, rubric}).",
+          `Generate 3 GenAI interview questions targeting: ${topic}`,
+          true
+        );
+        const data = live ? JSON.parse(live) : {
+          focus_topic: topic,
+          questions: [
+            {
+              q: `How would you architect a production ${topic} workflow with error handling and cost control?`,
+              model_answer: "Separate retrieval/tool modules, enforce JSON schema validation, retry transient API failures with backoff, and cap per-session token spend.",
+              rubric: "Covers schema enforcement, retry logic, and cost budgeting."
+            },
+            {
+              q: "How do you prevent hallucinations in a RAG pipeline when evidence is missing?",
+              model_answer: "Use cosine similarity thresholds, require inline chunk citations, and trigger a grounded refusal when no chunk clears the threshold.",
+              rubric: "Mentions similarity thresholding, citations, and explicit refusal."
+            },
+            {
+              q: "What guardrails keep an AI Agent safe compared to a basic chatbot?",
+              model_answer: "Restrict tools via an allowlist, enforce max_steps loop caps, and sanitize inputs against SQL/prompt injection.",
+              rubric: "Mentions allowlists, step limits, and input sanitization."
+            }
+          ]
+        };
+        box.innerHTML = `<div style="margin-top:8px;font-size:0.82rem;color:var(--accent);">Focus Area: <strong>${data.focus_topic}</strong></div>` +
+          data.questions.map((item, idx) => `
+            <div class="q-card">
+              <div><strong>Q${idx + 1}.</strong> ${item.q}</div>
+              <details style="margin-top:6px;">
+                <summary style="cursor:pointer;color:var(--accent);font-size:0.8rem;">Reveal Model Answer & Rubric</summary>
+                <p style="margin-top:6px;font-size:0.82rem;">${item.model_answer}</p>
+                <p style="margin-top:4px;font-size:0.76rem;color:var(--muted);">Rubric: ${item.rubric}</p>
+              </details>
+            </div>`).join("");
+      } catch (e) { box.innerHTML = `<div class="out-box">Error: ${e.message}</div>`; }
     });
 
-    indexKB();
+    document.getElementById("evalAnsBtn").addEventListener("click", async () => {
+      const q = document.getElementById("practiceQ").value;
+      const ans = document.getElementById("practiceAns").value.trim();
+      const outEl = document.getElementById("evalOut");
+      outEl.style.display = "block";
+      if (!ans) { outEl.textContent = "Please type a practice answer first."; return; }
+      try {
+        const live = await callLLM(
+          "Return valid JSON only with keys: score_out_of_10, strengths, missing_points, improved_tip.",
+          `Question: ${q}\nCandidate Answer: ${ans}`,
+          true
+        );
+        if (live) { outEl.textContent = JSON.stringify(JSON.parse(live), null, 2); return; }
+        const hits = ["rag", "token", "json", "retry", "citation", "guardrail", "limit", "cost", "vector", "agent", "allowlist"]
+          .filter(k => ans.toLowerCase().includes(k)).length;
+        const score = Math.min(10, Math.max(4, 4 + (ans.split(/\s+/).length >= 16 ? 2 : 0) + Math.min(4, hits)));
+        outEl.textContent = JSON.stringify({
+          score_out_of_10: score,
+          strengths: ans.split(/\s+/).length >= 12 ? "Clear structure addressing the prompt." : "Concise start.",
+          missing_points: hits >= 3 ? "Strong engineering keywords covered." : "Add concrete safeguards (e.g., similarity thresholds, max_steps, retry backoff, token budgets).",
+          improved_tip: "Explain Problem -> Architecture -> Guardrail -> Measurable Outcome."
+        }, null, 2);
+      } catch (e) { outEl.textContent = `Error: ${e.message}`; }
+    });
+
+    document.getElementById("runAgentBtn").addEventListener("click", () => {
+      const goal = document.getElementById("agentInput").value.trim();
+      if (!goal) return;
+      if (/drop table|rm -rf|os\.system/i.test(goal)) {
+        document.getElementById("agentTrace").innerHTML = `<div class="step-card" style="border-color:var(--danger);">Safety Guardrail Triggered: Unsafe command blocked.</div>`;
+        return;
+      }
+      indexDocs();
+      const gap = analyzeFit();
+      const lower = goal.toLowerCase();
+      const steps = [{ stage: "1. Understand Task", detail: `Goal parsed: "${goal}"` }];
+
+      if (/gap|match|fit|missing|analyze|plan/.test(lower)) {
+        steps.push({ stage: "2. Decide Action", detail: "Run Dual-Doc JD Match & Skill Gap Analyzer (`analyze_jd_fit`)" });
+        steps.push({ stage: "3. Use Tool + Process Result", detail: `Match Score: ${gap.pct}% | Missing: ${gap.missing.join(", ") || "None"}` });
+        if (/add|plan|checklist|task/.test(lower) && gap.missing.length) {
+          gap.missing.slice(0, 2).forEach(sk => {
+            tasks.push({ id: Date.now() + Math.random(), title: `Build mini proof & notes for missing skill: ${sk}`, prio: "High", done: false });
+          });
+          saveTasks();
+          steps.push({ stage: "4. Use Tool (Checklist DB)", detail: `Added ${Math.min(2, gap.missing.length)} high-priority skill-gap tasks to Prep Checklist.` });
+        }
+      } else if (/add/.test(lower)) {
+        const cleanTitle = goal.replace(/^add\s+(?:task|goal)[:\s]*/i, "");
+        tasks.push({ id: Date.now(), title: cleanTitle, prio: /high/i.test(lower) ? "High" : "Medium", done: false });
+        saveTasks();
+        steps.push({ stage: "2. Decide & Use Tool", detail: `Saved task to Prep Checklist: "${cleanTitle}"` });
+      }
+
+      if (/bullet|resume|ats/.test(lower)) {
+        steps.push({ stage: "Tool: ATS Tailor", detail: `Targeted missing JD keywords: ${gap.missing.slice(0, 3).join(", ")}` });
+      }
+      if (/quiz|interview|weakest/.test(lower)) {
+        steps.push({ stage: "Tool: Mock Interviewer", detail: `Generated focus prompt on "${gap.missing.slice(0, 2).join(", ") || "RAG & Guardrails"}" (open Mock Interview tab to practice).` });
+      }
+
+      steps.push({ stage: "5. Respond", detail: `Agent workflow finished across ${steps.length} steps. Checklist now has ${tasks.length} items.` });
+      addUsage(estTok(goal), 70);
+
+      document.getElementById("agentTrace").innerHTML = steps.map(s => `
+        <div class="step-card">
+          <div class="step-badge">${s.stage}</div>
+          <div>${s.detail}</div>
+        </div>`).join("");
+    });
+
+    function renderTasks() {
+      const el = document.getElementById("taskList");
+      el.innerHTML = tasks.map(t => `
+        <div class="task-row">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" style="width:auto;" ${t.done ? "checked" : ""} onchange="toggleTask(${t.id})" />
+            <span class="${t.done ? "task-done" : ""}">${t.title}</span>
+            <span class="pill" style="font-size:0.68rem;">${t.prio}</span>
+          </div>
+          <button type="button" class="ghost" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteTask(${t.id})">✕</button>
+        </div>`).join("");
+    }
+    window.toggleTask = (id) => { tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t); saveTasks(); };
+    window.deleteTask = (id) => { tasks = tasks.filter(t => t.id !== id); saveTasks(); };
+
+    document.getElementById("addTaskBtn").addEventListener("click", () => {
+      const title = document.getElementById("newTaskInput").value.trim();
+      if (!title) return;
+      tasks.push({ id: Date.now(), title, prio: document.getElementById("newTaskPrio").value, done: false });
+      document.getElementById("newTaskInput").value = "";
+      saveTasks();
+    });
+
+    document.getElementById("downloadReportBtn").addEventListener("click", () => {
+      const gap = analyzeFit();
+      const md = [
+        "# AI Interview & Job-Readiness Report",
+        `- **JD Match Score:** ${gap.pct}%`,
+        `- **Matched Skills:** ${gap.matched.join(", ") || "None"}`,
+        `- **Missing Skill Gaps:** ${gap.missing.join(", ") || "None"}`,
+        "\n## Prep Checklist",
+        ...tasks.map(t => `- [${t.done ? "x" : " "}] ${t.title} (${t.prio})`)
+      ].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+      a.download = "interview_readiness_report.md";
+      a.click();
+    });
+
+    indexDocs();
+    analyzeFit();
+    renderTasks();
   </script>
 </body>
 </html>

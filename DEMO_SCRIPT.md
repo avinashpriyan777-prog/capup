@@ -1,15 +1,12 @@
-# 90-Second Demo Video Recording Script
+# 90-Second Demo Video Script — AI Interview & Job-Readiness Copilot
 
-Record your screen (using OBS, Loom, or Windows Snipping Tool / Game Bar `Win + G`) walking through these 4 scenes:
-
-1. **0:00–0:20 — Intro & Architecture (`README.md`):**
-   - Show the GitHub repository and architecture diagram.
-   - Say: *"Hi, this is my GenAI Capstone Project: Career & Study AI Copilot, integrating LLM APIs, Prompt Engineering, RAG, Tool Calling, and an AI Agent."*
-2. **0:20–0:45 — Live Website / App & RAG Q&A:**
-   - Open the live website (`docs/index.html` or `streamlit run app.py`).
-   - Switch to **RAG Document Q&A**, ask *"How should I structure an ATS resume bullet and prepare for GenAI interviews?"*, and show the retrieved source citations.
-3. **0:45–1:10 — Prompt Engineering & Career Toolkit:**
-   - Run **ATS Resume Optimizer** on a sample bullet (`Built a chatbot using python`) and show the structured JSON output.
-4. **1:10–1:30 — Multi-Step AI Agent Trace & Telemetry:**
-   - In **Agent Copilot**, run: *"Add study goal: Practice RAG system design with High priority and quiz me on Transformers"*.
-   - Highlight the live step trace (`Understand Task -> Decide Action -> Use Tool -> Process Result -> Respond`) and token/cost tracker.
+1. **0:00–0:20 — Problem & Live App Intro:**
+   - Open `https://avinashpriyan777-prog.github.io/codomax-genai-capstone/`.
+   - Say: *"Hi, I'm Avinash. For my Codomax GenAI Capstone, I built the AI Interview & Job-Readiness Copilot—helping candidates go from Resume + Target Job Description to interview-ready in one workspace."*
+2. **0:20–0:45 — Dual-Doc RAG & JD Match:**
+   - Click **Index & Analyze JD Fit**, show the Match Score bar + Matched vs. Missing Skills, then click **Ask RAG** to highlight retrieved citations with similarity bars.
+3. **0:45–1:05 — ATS Bullet Tailor & Mock Interview Coach:**
+   - Open **ATS Bullet Tailor** to show the structured JSON rewrite injected with missing JD keywords.
+   - Open **Mock Interview Coach**, generate gap-targeted questions, and show the **Evaluate Answer** rubric score.
+4. **1:05–1:30 — Multi-Step AI Agent & Exportable Report:**
+   - Open **AI Agent Autopilot**, click **Full Gap-to-Prep Plan**, show the step cards (`Understand → Decide → Tool → Process → Respond`), and download the Markdown Readiness Report from **Prep Checklist**.

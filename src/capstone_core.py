@@ -1,17 +1,14 @@
-"""Unified GenAI Capstone Engine: LLM API + Prompt Engineering + RAG + Tools + AI Agent."""
+"""AI Interview & Job-Readiness Copilot Engine (LLM API + Prompt Engineering + Dual-Doc RAG + Tools + AI Agent)."""
 
 from __future__ import annotations
 
-import ast
 import json
 import math
-import operator
 import os
 import re
 import sqlite3
-import time
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -32,22 +29,12 @@ MODEL_PRICING: dict[str, tuple[float, float]] = {
     "demo-local": (0.0, 0.0),
 }
 
-RCIC_TEMPLATES: dict[str, dict[str, Any]] = {
-    "ats_resume": {
-        "role": "ATS Technical Career Coach",
-        "context": "Rewriting technical internship bullets for software and GenAI roles.",
-        "instructions": "Rewrite the bullet using Action Verb + Technical Stack + Impact, and list ATS keywords.",
-        "constraints": ["Return valid JSON only.", "Do not fabricate numeric metrics; use [X%] if unknown."],
-        "keys": ["improved_bullet", "ats_keywords", "feedback"],
-    },
-    "interview_quiz": {
-        "role": "Senior AI Interviewer",
-        "context": "Preparing candidates for Generative AI engineering interviews.",
-        "instructions": "Generate 2 targeted interview questions with concise model answers on the given topic.",
-        "constraints": ["Return valid JSON only.", "Focus on practical system design and fundamentals."],
-        "keys": ["topic", "questions"],
-    },
-}
+TRACKED_SKILLS = [
+    "python", "llm", "gemini", "openai", "rag", "embeddings", "vector",
+    "chunking", "prompt engineering", "json", "evaluation", "agents",
+    "tool calling", "sql", "sqlite", "streamlit", "rest apis", "git",
+    "unit tests", "error handling", "cost control", "guardrails",
+]
 
 
 def est_tokens(text: str) -> int:
@@ -71,30 +58,40 @@ class Telemetry:
         return c
 
 
-class KnowledgeBase:
-    """RAG engine with overlapping chunking and TF-IDF cosine retrieval."""
+class DualDocKnowledgeBase:
+    """RAG engine indexing Resume, Target Job Description, and optional extra notes."""
 
     def __init__(self):
         self.chunks: list[dict[str, Any]] = []
         self.idf: dict[str, float] = {}
+        self.resume_text: str = ""
+        self.jd_text: str = ""
 
     @staticmethod
-    def chunk_text(text: str, size: int = 360, overlap: int = 70) -> list[str]:
+    def chunk_text(text: str, size: int = 340, overlap: int = 65) -> list[str]:
         clean = " ".join(text.split())
         if not clean:
             return []
         out, start = [], 0
         while start < len(clean):
             end = min(start + size, len(clean))
+            if end < len(clean):
+                sp = clean.rfind(" ", start, end)
+                if sp > start + (size // 2):
+                    end = sp
             out.append(clean[start:end].strip())
             if end >= len(clean):
                 break
             start = max(end - overlap, start + 1)
-        return out
+        return [c for c in out if c]
 
     def index_docs(self, docs: list[tuple[str, str]]) -> int:
         raw: list[tuple[str, str, str]] = []
         for src, text in docs:
+            if src == "resume":
+                self.resume_text = text
+            elif src == "job_description":
+                self.jd_text = text
             for idx, piece in enumerate(self.chunk_text(text)):
                 raw.append((f"{src}#c{idx}", src, piece))
 
@@ -117,15 +114,17 @@ class KnowledgeBase:
             self.chunks.append({"chunk_id": cid, "source": src, "text": txt, "vec": vec})
         return len(self.chunks)
 
-    def load_dir(self, directory: Path = DEFAULT_KB_DIR) -> int:
-        docs = []
-        if directory.exists():
-            for p in sorted(directory.iterdir()):
-                if p.is_file() and p.suffix.lower() in {".md", ".txt"}:
-                    docs.append((p.name, p.read_text(encoding="utf-8")))
+    def load_default_dir(self, directory: Path = DEFAULT_KB_DIR) -> int:
+        docs: list[tuple[str, str]] = []
+        resume_p = directory / "sample_resume.md"
+        jd_p = directory / "sample_job_description.md"
+        if resume_p.exists():
+            docs.append(("resume", resume_p.read_text(encoding="utf-8")))
+        if jd_p.exists():
+            docs.append(("job_description", jd_p.read_text(encoding="utf-8")))
         return self.index_docs(docs)
 
-    def retrieve(self, query: str, top_k: int = 3, min_score: float = 0.08) -> list[dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int = 4, min_score: float = 0.08) -> list[dict[str, Any]]:
         toks = TOKEN_RE.findall(query.lower())
         if not toks or not self.chunks:
             return []
@@ -153,13 +152,13 @@ class KnowledgeBase:
         return scored[:top_k]
 
 
-class CapstoneCopilot:
-    """Integrates LLM APIs, Prompt Engineering, RAG, Tools, and Multi-step Agent Loop."""
+class JobReadinessCopilot:
+    """AI Interview & Job-Readiness Copilot integrating LLM APIs, Prompts, RAG, Tools & Agent."""
 
     def __init__(self, db_path: Path = DEFAULT_DB_PATH, kb_dir: Path = DEFAULT_KB_DIR):
         self.db_path = db_path
-        self.kb = KnowledgeBase()
-        self.kb.load_dir(kb_dir)
+        self.kb = DualDocKnowledgeBase()
+        self.kb.load_default_dir(kb_dir)
         self.telemetry = Telemetry()
         self.history: list[dict[str, str]] = []
         self._init_db()
@@ -169,15 +168,19 @@ class CapstoneCopilot:
         conn = sqlite3.connect(self.db_path)
         try:
             conn.execute(
-                "CREATE TABLE IF NOT EXISTS study_tasks ("
-                "id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, priority TEXT DEFAULT 'Medium', status TEXT DEFAULT 'pending')"
+                "CREATE TABLE IF NOT EXISTS prep_tasks ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                "title TEXT NOT NULL, "
+                "category TEXT NOT NULL DEFAULT 'Technical', "
+                "priority TEXT NOT NULL DEFAULT 'Medium', "
+                "status TEXT NOT NULL DEFAULT 'pending')"
             )
-            if conn.execute("SELECT COUNT(*) FROM study_tasks").fetchone()[0] == 0:
+            if conn.execute("SELECT COUNT(*) FROM prep_tasks").fetchone()[0] == 0:
                 conn.executemany(
-                    "INSERT INTO study_tasks (title, priority, status) VALUES (?, ?, ?)",
+                    "INSERT INTO prep_tasks (title, category, priority, status) VALUES (?, ?, ?, ?)",
                     [
-                        ("Review Transformer Self-Attention", "High", "done"),
-                        ("Practice RAG System Design", "High", "pending"),
+                        ("Prepare 2-minute RAG architecture walkthrough", "System Design", "High", "pending"),
+                        ("Quantify GenAI project bullets for ATS", "Resume", "High", "done"),
                     ],
                 )
             conn.commit()
@@ -222,87 +225,188 @@ class CapstoneCopilot:
 
         return "", "demo-local"
 
-    # --- Tool implementations ---
-    def tool_add_study_task(self, title: str, priority: str = "Medium") -> dict[str, Any]:
-        prio = priority if priority in {"Low", "Medium", "High"} else "Medium"
-        conn = sqlite3.connect(self.db_path)
-        try:
-            cur = conn.execute("INSERT INTO study_tasks (title, priority, status) VALUES (?, ?, 'pending')", (title.strip(), prio))
-            conn.commit()
-            return {"created": True, "id": cur.lastrowid, "title": title.strip(), "priority": prio}
-        finally:
-            conn.close()
-
-    def tool_list_study_tasks(self) -> dict[str, Any]:
-        conn = sqlite3.connect(self.db_path)
-        try:
-            conn.row_factory = sqlite3.Row
-            rows = conn.execute("SELECT id, title, priority, status FROM study_tasks ORDER BY id").fetchall()
-        finally:
-            conn.close()
-        return {"tasks": [dict(r) for r in rows]}
-
-    def tool_optimize_resume_bullet(self, raw_bullet: str, api_key: str = "", provider: str = "auto") -> dict[str, Any]:
-        tpl = RCIC_TEMPLATES["ats_resume"]
-        prompt = (
-            f"Role: {tpl['role']}\nContext: {tpl['context']}\n"
-            f"Instructions: {tpl['instructions']}\nConstraints: {tpl['constraints']}\n"
-            f"Required JSON keys: {tpl['keys']}\nInput bullet: {raw_bullet}"
-        )
-        txt, mode = self._call_llm("Return valid JSON only.", prompt, json_mode=True, api_key=api_key, provider=provider)
-        if txt:
-            return {"mode": mode, **json.loads(txt)}
-        self.telemetry.record("demo-local", est_tokens(prompt), 48)
+    # --- Tool 1: Dual-Doc JD Match & Skill Gap Analyzer ---
+    def tool_analyze_jd_fit(self) -> dict[str, Any]:
+        jd_lower = self.kb.jd_text.lower()
+        res_lower = self.kb.resume_text.lower()
+        required = [s for s in TRACKED_SKILLS if s in jd_lower]
+        if not required:
+            required = ["python", "rag", "prompt engineering", "agents", "unit tests"]
+        matched = [s for s in required if s in res_lower]
+        missing = [s for s in required if s not in res_lower]
+        score = round((len(matched) / max(1, len(required))) * 100)
         return {
-            "mode": "demo-local",
-            "improved_bullet": f"Engineered and deployed {raw_bullet.strip().rstrip('.').lower()} using modular Python, structured prompts, and automated verification, improving workflow efficiency by [X%].",
-            "ats_keywords": ["Generative AI", "Python", "LLM APIs", "RAG", "Prompt Engineering"],
-            "feedback": "Replaced weak opening verb with 'Engineered' and aligned with ATS phrasing without inventing metrics.",
+            "match_score_pct": score,
+            "required_skills": required,
+            "matched_skills": matched,
+            "missing_skills": missing,
         }
 
-    def tool_generate_interview_quiz(self, topic: str, api_key: str = "", provider: str = "auto") -> dict[str, Any]:
-        tpl = RCIC_TEMPLATES["interview_quiz"]
-        prompt = (
-            f"Role: {tpl['role']}\nInstructions: {tpl['instructions']}\n"
-            f"Required JSON keys: {tpl['keys']}\nTopic: {topic}"
-        )
-        txt, mode = self._call_llm("Return valid JSON only.", prompt, json_mode=True, api_key=api_key, provider=provider)
-        if txt:
-            return {"mode": mode, **json.loads(txt)}
-        self.telemetry.record("demo-local", est_tokens(prompt), 60)
-        return {
-            "mode": "demo-local",
-            "topic": topic,
-            "questions": [
-                {
-                    "q": f"How would you design a production system around {topic} while preventing hallucinations?",
-                    "a": "Combine RAG citation grounding, strict JSON schema validation, similarity thresholds, and automated evaluation gates.",
-                },
-                {
-                    "q": f"What latency and cost trade-offs apply when scaling {topic}?",
-                    "a": "Trim conversation history, pick smaller flash models for routing/classification, and enforce per-session token budgets.",
-                },
-            ],
-        }
-
+    # --- Tool 2: Grounded RAG Q&A over Resume + JD ---
     def tool_rag_answer(self, question: str, api_key: str = "", provider: str = "auto") -> dict[str, Any]:
-        hits = self.kb.retrieve(question, top_k=3)
+        hits = self.kb.retrieve(question, top_k=4)
         if not hits:
-            return {"mode": "grounded-refusal", "answer": "No matching evidence found in the knowledge base.", "citations": []}
-        ctx = "\n\n".join(f"[{h['chunk_id']}] {h['text']}" for h in hits)
+            return {
+                "mode": "grounded-refusal",
+                "answer": "No matching evidence found in your uploaded Resume or Target Job Description.",
+                "citations": [],
+            }
+        ctx = "\n\n".join(f"[{h['chunk_id']} | score={h['score']}] {h['text']}" for h in hits)
         txt, mode = self._call_llm(
-            "Answer strictly using the retrieved context and cite chunk IDs in brackets.",
+            "You are an AI Interview & Job-Readiness Coach. Answer using ONLY the Resume and JD context, citing chunk IDs in brackets.",
             f"Context:\n{ctx}\n\nQuestion: {question}",
             api_key=api_key,
             provider=provider,
         )
         if not txt:
-            txt = f"Grounded answer [{hits[0]['chunk_id']}]: {hits[0]['text']}"
+            gap = self.tool_analyze_jd_fit()
+            txt = (
+                f"Based on your documents ({', '.join('[' + h['chunk_id'] + ']' for h in hits[:2])}): "
+                f"{hits[0]['text']}\n\n"
+                f"Current JD Match: **{gap['match_score_pct']}%** · Missing keywords to highlight/study: "
+                f"`{', '.join(gap['missing_skills']) or 'None'}`."
+            )
             self.telemetry.record("demo-local", est_tokens(ctx + question), est_tokens(txt))
         return {"mode": mode, "answer": txt, "citations": hits}
 
+    # --- Tool 3: JD-Tailored ATS Resume Bullet Optimizer (JSON) ---
+    def tool_optimize_resume_bullet(self, raw_bullet: str, api_key: str = "", provider: str = "auto") -> dict[str, Any]:
+        gap = self.tool_analyze_jd_fit()
+        target_kws = (gap["missing_skills"] + gap["matched_skills"])[:6]
+        prompt = (
+            "Role: ATS Technical Recruiter\n"
+            f"Context: Tailoring a candidate's bullet to a target JD emphasizing keywords: {target_kws}\n"
+            "Instructions: Rewrite using Action Verb + Technical Stack + Measurable Impact.\n"
+            "Constraints: Return valid JSON only with keys [improved_bullet, targeted_keywords, rationale]. Never invent metrics; use [X%] placeholders.\n"
+            f"Raw Bullet: {raw_bullet}"
+        )
+        txt, mode = self._call_llm("Return valid JSON only.", prompt, json_mode=True, api_key=api_key, provider=provider)
+        if txt:
+            return {"mode": mode, **json.loads(txt)}
+        self.telemetry.record("demo-local", est_tokens(prompt), 55)
+        focus_kw = ", ".join(target_kws[:3]) if target_kws else "RAG, LLM APIs, JSON validation"
+        return {
+            "mode": "demo-local",
+            "improved_bullet": (
+                f"Engineered and deployed {raw_bullet.strip().rstrip('.').lower()} integrating {focus_kw}, "
+                "automated error handling, and unit-tested workflows, reducing manual effort by [X%]."
+            ),
+            "targeted_keywords": target_kws,
+            "rationale": "Started with a high-ownership action verb, injected missing JD terminology, and avoided fabricated metrics.",
+        }
+
+    # --- Tool 4: Tailored Mock Interview Generator & Answer Evaluator ---
+    def tool_generate_interview_quiz(self, topic: str = "", api_key: str = "", provider: str = "auto") -> dict[str, Any]:
+        gap = self.tool_analyze_jd_fit()
+        focus = topic.strip() or (", ".join(gap["missing_skills"][:2]) or "RAG & AI Agents")
+        prompt = (
+            "Role: Senior GenAI Hiring Manager\n"
+            f"Instructions: Generate 3 interview questions targeting '{focus}' with strong model answers and evaluation rubrics.\n"
+            "Constraints: Return valid JSON with keys [focus_topic, questions] where each item has q, model_answer, rubric."
+        )
+        txt, mode = self._call_llm("Return valid JSON only.", prompt, json_mode=True, api_key=api_key, provider=provider)
+        if txt:
+            return {"mode": mode, **json.loads(txt)}
+        self.telemetry.record("demo-local", est_tokens(prompt), 85)
+        return {
+            "mode": "demo-local",
+            "focus_topic": focus,
+            "questions": [
+                {
+                    "q": f"How would you design a production {focus} workflow with error handling and cost control?",
+                    "model_answer": "Decouple retrieval/tool layers, enforce strict JSON schemas, add exponential-backoff retries, track per-turn tokens, and cap session spend.",
+                    "rubric": "Mentions schema validation, retries, token/cost limits, and separation of concerns.",
+                },
+                {
+                    "q": "How do you prevent hallucinations in a RAG pipeline when the document lacks an answer?",
+                    "model_answer": "Apply similarity score thresholds, cite exact chunk IDs, and instruct the model to refuse rather than extrapolate when retrieved score is low.",
+                    "rubric": "Mentions similarity thresholding, grounded citations, and explicit refusal.",
+                },
+                {
+                    "q": "What guardrails make an AI Agent safe compared to an unconstrained loop?",
+                    "model_answer": "Use a strict tool allowlist, typed arguments, max_steps loop cap, and input/SQL injection filtering.",
+                    "rubric": "Mentions allowlists, step budgets, and input sanitization.",
+                },
+            ],
+        }
+
+    def tool_evaluate_interview_answer(self, question: str, candidate_answer: str, api_key: str = "", provider: str = "auto") -> dict[str, Any]:
+        if not candidate_answer.strip():
+            raise ValueError("Please enter your practice answer before evaluating.")
+        prompt = (
+            "Role: Technical Interviewer\n"
+            "Evaluate the candidate's answer on clarity, technical depth, and production awareness.\n"
+            "Return valid JSON only with keys: [score_out_of_10, strengths, missing_points, improved_tip].\n"
+            f"Question: {question}\nCandidate Answer: {candidate_answer}"
+        )
+        txt, mode = self._call_llm("Return valid JSON only.", prompt, json_mode=True, api_key=api_key, provider=provider)
+        if txt:
+            return {"mode": mode, **json.loads(txt)}
+        self.telemetry.record("demo-local", est_tokens(prompt), 50)
+        words = len(candidate_answer.split())
+        key_hits = sum(1 for kw in ("rag", "token", "json", "retry", "citation", "guardrail", "limit", "cost", "vector", "agent") if kw in candidate_answer.lower())
+        score = min(10, max(4, 4 + (2 if words >= 18 else 0) + min(4, key_hits)))
+        return {
+            "mode": "demo-local",
+            "score_out_of_10": score,
+            "strengths": "Clear structure and direct attempt at the engineering trade-offs." if words >= 12 else "Concise opening statement.",
+            "missing_points": "Include concrete mechanisms (e.g., similarity thresholds, max_steps caps, retry backoff, or token budgets)." if key_hits < 3 else "Strong technical coverage!",
+            "improved_tip": "Use the STAR or Problem -> Architecture -> Guardrail -> Metric structure for senior-level clarity.",
+        }
+
+    # --- Tool 5: SQLite Prep Checklist & Markdown Report ---
+    def tool_add_prep_task(self, title: str, category: str = "Technical", priority: str = "Medium") -> dict[str, Any]:
+        prio = priority if priority in {"Low", "Medium", "High"} else "Medium"
+        conn = sqlite3.connect(self.db_path)
+        try:
+            cur = conn.execute(
+                "INSERT INTO prep_tasks (title, category, priority, status) VALUES (?, ?, ?, 'pending')",
+                (title.strip(), category.strip() or "Technical", prio),
+            )
+            conn.commit()
+            return {"created": True, "id": cur.lastrowid, "title": title.strip(), "category": category, "priority": prio}
+        finally:
+            conn.close()
+
+    def tool_list_prep_tasks(self) -> dict[str, Any]:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute("SELECT id, title, category, priority, status FROM prep_tasks ORDER BY id").fetchall()
+        finally:
+            conn.close()
+        return {"tasks": [dict(r) for r in rows]}
+
+    def tool_toggle_prep_task(self, task_id: int) -> dict[str, Any]:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            row = conn.execute("SELECT status FROM prep_tasks WHERE id = ?", (task_id,)).fetchone()
+            if not row:
+                raise ValueError(f"Task ID {task_id} not found.")
+            new_status = "done" if row[0] != "done" else "pending"
+            conn.execute("UPDATE prep_tasks SET status = ? WHERE id = ?", (new_status, task_id))
+            conn.commit()
+            return {"id": task_id, "status": new_status}
+        finally:
+            conn.close()
+
+    def tool_export_readiness_report(self) -> str:
+        gap = self.tool_analyze_jd_fit()
+        tasks = self.tool_list_prep_tasks()["tasks"]
+        lines = [
+            "# AI Interview & Job-Readiness Report",
+            f"- **JD Match Score:** {gap['match_score_pct']}%",
+            f"- **Matched Skills:** {', '.join(gap['matched_skills']) or 'None'}",
+            f"- **Missing Skill Gaps:** {', '.join(gap['missing_skills']) or 'None'}",
+            "\n## Interview Prep Checklist",
+        ]
+        for t in tasks:
+            mark = "x" if t["status"] == "done" else " "
+            lines.append(f"- [{mark}] **{t['title']}** ({t['category']} · {t['priority']})")
+        return "\n".join(lines)
+
+    # --- Multi-Step AI Agent Orchestrator ---
     def run_agent(self, goal: str, api_key: str = "", provider: str = "auto") -> dict[str, Any]:
-        """Multi-step AI Agent orchestrator combining RAG + Tools + Prompt Engineering + LLM."""
         if any(bad in goal.lower() for bad in ("drop table", "rm -rf", "os.system")):
             raise ValueError("Safety guardrail blocked potentially unsafe instruction.")
 
@@ -310,53 +414,66 @@ class CapstoneCopilot:
         observations: list[dict[str, Any]] = []
         lower = goal.lower()
 
-        if "add" in lower and ("goal" in lower or "task" in lower):
-            m = re.search(r"(?:add\s+(?:study\s+)?(?:goal|task)[:\s]+)(.+?)(?:\s+with\s+|\s+and\s+|\s*$)", goal, re.IGNORECASE)
-            title = m.group(1).strip(" .\"'") if m else "Complete Capstone Review"
+        if any(k in lower for k in ("gap", "match", "fit", "missing", "analyze", "plan")):
+            trace.append({"stage": "Decide Action", "detail": "Run Dual-Doc JD Match & Skill Gap Analyzer (`tool_analyze_jd_fit`)"})
+            gap = self.tool_analyze_jd_fit()
+            trace.append({"stage": "Use Tool", "tool": "tool_analyze_jd_fit"})
+            trace.append({"stage": "Process Result", "result": gap})
+            observations.append({"tool": "analyze_jd_fit", "result": gap})
+
+            if any(k in lower for k in ("add", "plan", "checklist", "tasks")) and gap["missing_skills"]:
+                for skill in gap["missing_skills"][:2]:
+                    t_title = f"Review & build demo note for missing JD skill: {skill}"
+                    trace.append({"stage": "Decide Action", "detail": f"Auto-create prep task for '{skill}'"})
+                    added = self.tool_add_prep_task(t_title, category="Skill Gap", priority="High")
+                    trace.append({"stage": "Use Tool", "tool": "tool_add_prep_task"})
+                    trace.append({"stage": "Process Result", "result": added})
+                    observations.append({"tool": "add_prep_task", "result": added})
+
+        if "add" in lower and ("task" in lower or "goal" in lower) and not any(o["tool"] == "add_prep_task" for o in observations):
+            m = re.search(r"(?:add\s+(?:prep\s+|study\s+)?(?:goal|task)[:\s]+)(.+?)(?:\s+with\s+|\s+and\s+|\s*$)", goal, re.IGNORECASE)
+            title = m.group(1).strip(" .\"'") if m else "Practice GenAI System Design"
             prio = "High" if "high" in lower else "Medium"
-            trace.append({"stage": "Decide Action", "detail": f"Invoke `tool_add_study_task` ({title})"})
-            res = self.tool_add_study_task(title, prio)
-            trace.append({"stage": "Use Tool", "tool": "tool_add_study_task"})
-            trace.append({"stage": "Process Result", "result": res})
-            observations.append({"tool": "add_study_task", "result": res})
+            trace.append({"stage": "Decide Action", "detail": f"Create prep task `{title}`"})
+            added = self.tool_add_prep_task(title, category="Interview Prep", priority=prio)
+            trace.append({"stage": "Use Tool", "tool": "tool_add_prep_task"})
+            trace.append({"stage": "Process Result", "result": added})
+            observations.append({"tool": "add_prep_task", "result": added})
 
-        if "list" in lower or "tasks" in lower or "goals" in lower:
-            trace.append({"stage": "Decide Action", "detail": "Invoke `tool_list_study_tasks`"})
-            res = self.tool_list_study_tasks()
-            trace.append({"stage": "Use Tool", "tool": "tool_list_study_tasks"})
-            trace.append({"stage": "Process Result", "result": res})
-            observations.append({"tool": "list_study_tasks", "result": res})
-
-        if "resume" in lower or "bullet" in lower or "ats" in lower:
-            trace.append({"stage": "Decide Action", "detail": "Invoke `tool_optimize_resume_bullet` (Prompt Engineering)"})
-            res = self.tool_optimize_resume_bullet(goal, api_key=api_key, provider=provider)
+        if any(k in lower for k in ("resume", "bullet", "ats")):
+            trace.append({"stage": "Decide Action", "detail": "Invoke ATS Resume Bullet Optimizer (Prompt Engineering)"})
+            ats = self.tool_optimize_resume_bullet(goal, api_key=api_key, provider=provider)
             trace.append({"stage": "Use Tool", "tool": "tool_optimize_resume_bullet"})
-            trace.append({"stage": "Process Result", "result": res})
-            observations.append({"tool": "optimize_resume_bullet", "result": res})
+            trace.append({"stage": "Process Result", "result": ats})
+            observations.append({"tool": "optimize_resume_bullet", "result": ats})
 
-        if "quiz" in lower or "interview" in lower:
-            trace.append({"stage": "Decide Action", "detail": "Invoke `tool_generate_interview_quiz`"})
-            res = self.tool_generate_interview_quiz(goal, api_key=api_key, provider=provider)
+        if any(k in lower for k in ("quiz", "interview", "question", "weakest")):
+            trace.append({"stage": "Decide Action", "detail": "Generate gap-targeted Mock Interview Questions"})
+            quiz = self.tool_generate_interview_quiz("", api_key=api_key, provider=provider)
             trace.append({"stage": "Use Tool", "tool": "tool_generate_interview_quiz"})
-            trace.append({"stage": "Process Result", "result": res})
-            observations.append({"tool": "generate_interview_quiz", "result": res})
+            trace.append({"stage": "Process Result", "result": quiz})
+            observations.append({"tool": "generate_interview_quiz", "result": quiz})
 
-        if not observations or any(k in lower for k in ("explain", "guide", "rag", "attention", "how", "what")):
-            trace.append({"stage": "Decide Action", "detail": "Query RAG Knowledge Base (`tool_rag_answer`)"})
-            rag_res = self.tool_rag_answer(goal, api_key=api_key, provider=provider)
+        if not observations or any(k in lower for k in ("explain", "where", "how", "what", "why")):
+            trace.append({"stage": "Decide Action", "detail": "Query Dual-Doc RAG Knowledge Base (`tool_rag_answer`)"})
+            rag = self.tool_rag_answer(goal, api_key=api_key, provider=provider)
             trace.append({"stage": "Use Tool", "tool": "tool_rag_answer"})
-            trace.append({"stage": "Process Result", "result": rag_res})
-            observations.append({"tool": "rag_answer", "result": rag_res})
+            trace.append({"stage": "Process Result", "result": rag})
+            observations.append({"tool": "rag_answer", "result": rag})
 
-        answer_lines = []
+        summary = []
         for obs in observations:
             if obs["tool"] == "rag_answer":
-                answer_lines.append(obs["result"]["answer"])
+                summary.append(obs["result"]["answer"])
             else:
-                answer_lines.append(f"**{obs['tool']}**: `{json.dumps(obs['result'])}`")
+                summary.append(f"**{obs['tool']}**: `{json.dumps(obs['result'])}`")
 
-        final_answer = "\n\n".join(answer_lines)
+        final_answer = "\n\n".join(summary)
         trace.append({"stage": "Respond", "detail": final_answer})
         self.history.append({"role": "user", "content": goal})
         self.history.append({"role": "assistant", "content": final_answer})
         return {"answer": final_answer, "trace": trace, "observations": observations}
+
+
+# Backward-compatible alias
+CapstoneCopilot = JobReadinessCopilot

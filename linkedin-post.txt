@@ -1,12 +1,18 @@
-🎓 Final Capstone Complete! Excited to share my **Career & Study AI Copilot** built for Module 06 of the Codomax Generative AI Internship!
+🎓 Thrilled to share that I have completed my Generative AI Internship at Codomax (December 2026) — and built a purpose-driven Capstone: **AI Interview & Job-Readiness Copilot**!
 
-This project brings together every core GenAI engineering pillar from the internship into one deployed application:
-1️⃣ LLM API Integration: Multi-provider Gemini & OpenAI support with `.env` secret management, retries, and real-time token/USD cost tracking.
-2️⃣ Prompt Engineering: Structured RCIC prompt templates enforcing strict JSON outputs for ATS resume bullet optimization and mock interview quizzes.
-3️⃣ RAG (Retrieval-Augmented Generation): Document ingestion, overlapping chunking, cosine-similarity vector retrieval, and source-cited Q&A.
-4️⃣ Tool Calling & Database State: Connected a persistent SQLite study-goal tracker alongside specialized career & quiz tools.
-5️⃣ AI Agent Orchestration: Multi-step `Understand → Decide → Tool → Process → Respond` loop with execution trace and safety guardrails.
+Instead of building a generic chatbot, I focused on a real problem every student and job seeker faces: turning a Resume + Target Job Description into an actionable interview prep plan.
 
-Grateful to Codomax for a hands-on, structured Generative AI internship journey!
+What my Capstone delivers in one workspace:
+1️⃣ Dual-Doc RAG & Skill-Gap Analyzer: Indexes your Resume + Target JD, calculates a match score, surfaces missing keywords, and answers grounded Q&A with similarity bars and chunk citations.
+2️⃣ ATS Bullet Tailor (Prompt Engineering + JSON): Rewrites weak resume bullets with target JD keywords using strict JSON schemas and zero fabricated metrics.
+3️⃣ Mock Interview Coach: Generates gap-targeted technical questions, flashcard model answers, and rubric-scored feedback on your practice responses.
+4️⃣ Multi-Step AI Agent + Persistent Checklist: Runs an `Understand → Decide → Tool → Process → Respond` loop to turn skill gaps into a prioritized prep checklist and exportable Markdown readiness report.
+5️⃣ Multi-Provider LLM APIs & Telemetry: Supports Gemini, OpenAI, and instant Demo Mode with token and USD cost tracking.
 
-#GenerativeAI #CapstoneProject #RAG #AIAgents #PromptEngineering #LLM #Python #Streamlit #Codomax #AIInternship
+🔗 Try the Live Web App: https://avinashpriyan777-prog.github.io/codomax-genai-capstone/
+💻 Capstone GitHub Repo: https://github.com/avinashpriyan777-prog/codomax-genai-capstone
+💬 Module 03 AI Chat App: https://avinashpriyan777-prog.github.io/codomax-genai-module-03-chat-app/
+
+Huge thanks to Codomax for a practical, hands-on 6-module curriculum covering GenAI Foundations, Prompt Engineering, LLM APIs, RAG, AI Agents, and Production Deployment!
+
+#GenerativeAI #AIInternship #Codomax #RAG #AIAgents #PromptEngineering #LLM #Python #BuildInPublic #CareerTech

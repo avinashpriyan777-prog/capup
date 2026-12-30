@@ -1,62 +1,36 @@
-# Career & Study AI Copilot — GenAI Capstone Project
+# AI Interview & Job-Readiness Copilot — GenAI Capstone Project
 
 **Program:** Codomax Generative AI Internship — Module 06 (Capstone)  
+**Live Website:** https://avinashpriyan777-prog.github.io/codomax-genai-capstone/  
 
-## Overview
-**Career & Study AI Copilot** is a full-stack Generative AI application that unifies all five core internship pillars—**LLM APIs, Prompt Engineering, RAG, Tool Calling, and AI Agents**—into an interactive assistant for technical interview prep, document-grounded study Q&A, ATS resume optimization, and study task tracking.
+## Problem & Purpose
+Candidates applying for technical roles struggle to turn a generic resume and a target job description (JD) into a concrete preparation plan. **AI Interview & Job-Readiness Copilot** solves that end-to-end in one workspace by analyzing resume-to-JD skill gaps, rewriting weak bullets for ATS alignment, simulating gap-targeted mock interviews with rubric scoring, and building a persistent interview prep checklist.
 
 ## Architecture Diagram
 ```mermaid
 flowchart TD
-    UI[Streamlit UI & GitHub Pages Web App] --> Guard[Input Guardrails & Budget Check]
-    Guard --> Agent[AI Agent Orchestrator]
-    Agent -->|1. Understand & Plan| Prompt[RCIC Prompt Templates & JSON Mode]
-    Agent -->|2. Retrieve Evidence| RAG[RAG Pipeline: Chunker + Embeddings + Vector Store]
-    Agent -->|3. Execute Actions| Tools[Tools: SQLite Study Tracker, ATS Optimizer, Interview Prep, Calculator]
+    UI[Streamlit App & GitHub Pages Web UI] --> Guard[Input Guardrails & Budget Telemetry]
+    Guard --> Agent[Multi-Step AI Agent Orchestrator]
+    Agent -->|1. Analyze Gap & Retrieve| RAG[Dual-Doc RAG: Resume + Target JD Chunker & Cosine Store]
+    Agent -->|2. Rewrite & Score| Prompt[RCIC Prompt Templates & Strict JSON Mode]
+    Agent -->|3. Persist & Export| Tools[SQLite / localStorage Prep Checklist & Report Exporter]
     Prompt --> LLM[LLM API Adapter: Gemini / OpenAI / Demo Mode]
     RAG --> LLM
     Tools --> Agent
-    LLM --> Telemetry[Token Usage, Cost & Trace Logger]
-    Telemetry --> UI
+    LLM --> UI
 ```
 
 ## Five-Pillar Integration
-1. **LLM APIs & Cost Control:** Multi-provider adapter (`GEMINI_API_KEY`, `OPENAI_API_KEY`, or Demo Mode) with environment-variable auth, exponential-backoff retries, token counting, and a session USD budget cap.
-2. **Prompt Engineering:** Structured Role-Context-Instructions-Constraints (RCIC) templates and strict JSON output parsing for ATS resume bullets and mock interview questions.
-3. **RAG (Retrieval-Augmented Generation):** Document ingestion, overlapping chunking, cosine-similarity vector indexing, and source-cited Q&A over uploaded study notes or career guides.
-4. **Tools & Persistent Database:** SQLite study/application task tracker, ATS bullet optimizer, interview question generator, and AST-safe calculator.
-5. **AI Agent Loop:** Multi-step planner (`Understand Task -> Decide Action -> Use Tool -> Process Result -> Respond`) with live execution trace.
+1. **LLM APIs & Telemetry:** Supports Google Gemini, OpenAI, and instant Demo Mode with environment-variable auth and token/USD cost tracking.
+2. **Prompt Engineering (JSON):** Enforces structured JSON schemas for JD-tailored ATS bullet rewrites and candidate answer evaluation rubrics.
+3. **Dual-Doc RAG:** Indexes both Resume and Target JD into overlapping chunks, computes cosine similarity, and answers gap questions with inline chunk citations (`[resume#c0]`, `[job_description#c1]`).
+4. **Tools & Persistent State:** JD Match & Skill Gap Analyzer, Mock Interview Answer Evaluator, SQLite/`localStorage` Prep Checklist (`add`, `toggle`), and Markdown Readiness Report export.
+5. **AI Agent Loop:** Autonomous multi-step planner (`Understand Task -> Decide Action -> Use Tool -> Process Result -> Respond`) with safety guardrails.
 
-## Project Structure
-```text
-module-06-genai-capstone/
-├── README.md
-├── ARCHITECTURE.md
-├── DEMO_SCRIPT.md
-├── requirements.txt
-├── .env.example
-├── knowledge_base/
-│   └── study_and_career_guide.md
-├── src/
-│   └── capstone_core.py
-├── app.py
-├── docs/
-│   └── index.html
-├── tests/
-│   └── test_capstone.py
-└── linkedin-post.txt
-```
-
-## Run Locally
+## Quick Start
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
 streamlit run app.py
-python -m unittest discover -s tests
+python -m unittest discover -s tests -v
 ```
-
-## Live Website Deployment (GitHub Pages)
-1. Push `module-06-genai-capstone/` to a public GitHub repository.
-2. Go to **Settings -> Pages -> Build and deployment -> Deploy from a branch**.
-3. Choose `main` and folder **`/docs`**, then click **Save**.
-4. Share `https://<your-username>.github.io/<repo-name>/` as your **Live Website** deliverable.
