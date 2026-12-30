@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Interview & Job-Readiness Copilot — Avinash Priyadarshan</title>
+  <title>CapUp — AI Interview & Job-Readiness Copilot</title>
   <style>
     :root {
       --bg: #090e1a;
@@ -102,7 +102,7 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>🎯 AI Interview & Job-Readiness Copilot</h1>
+        <h1>🎯 CapUp — AI Interview & Job-Readiness Copilot</h1>
         <p>Resume + Target Job Description → Gap Analysis (Dual-Doc RAG) → ATS Tailor (JSON) → Mock Interview → Agent Prep Plan · Built by Avinash Priyadarshan</p>
       </div>
       <div class="header-right">
@@ -111,7 +111,7 @@
         <span class="pill">Dual-Doc RAG</span>
         <span class="pill">Tool Calling</span>
         <span class="pill">AI Agent</span>
-        <a class="link-btn" href="https://github.com/avinashpriyan777-prog/codomax-genai-capstone" target="_blank" rel="noopener">GitHub Repo ↗</a>
+        <a class="link-btn" href="https://github.com/avinashpriyan777-prog/capup" target="_blank" rel="noopener">GitHub Repo ↗</a>
         <button type="button" class="ghost" id="themeBtn">☀️ Theme</button>
       </div>
     </header>
@@ -317,7 +317,7 @@ Requirements:
     let chunks = [];
     let idf = {};
     let telemetry = { inTok: 0, outTok: 0, cost: 0 };
-    let tasks = JSON.parse(localStorage.getItem("codomax_prep_tasks") || "null") || [
+    let tasks = JSON.parse(localStorage.getItem("capup_prep_tasks") || "null") || [
       { id: 1, title: "Prepare 2-minute RAG & Agent architecture walkthrough", prio: "High", done: false },
       { id: 2, title: "Quantify GenAI internship bullets for ATS", prio: "High", done: true }
     ];
@@ -326,7 +326,7 @@ Requirements:
     const tokenize = (t) => (t.toLowerCase().match(/[a-z0-9]+/g) || []);
 
     function saveTasks() {
-      localStorage.setItem("codomax_prep_tasks", JSON.stringify(tasks));
+      localStorage.setItem("capup_prep_tasks", JSON.stringify(tasks));
       renderTasks();
     }
 
@@ -682,7 +682,7 @@ Requirements:
     document.getElementById("downloadReportBtn").addEventListener("click", () => {
       const gap = analyzeFit();
       const md = [
-        "# AI Interview & Job-Readiness Report",
+        "# CapUp — AI Interview & Job-Readiness Report",
         `- **JD Match Score:** ${gap.pct}%`,
         `- **Matched Skills:** ${gap.matched.join(", ") || "None"}`,
         `- **Missing Skill Gaps:** ${gap.missing.join(", ") || "None"}`,

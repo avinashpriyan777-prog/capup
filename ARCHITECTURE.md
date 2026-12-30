@@ -1,4 +1,4 @@
-# System Architecture — AI Interview & Job-Readiness Copilot
+# System Architecture — CapUp (AI Interview & Job-Readiness Copilot)
 
 ## Request & Data Flow
 ```mermaid

@@ -1,18 +1,18 @@
-🎓 Thrilled to share that I have completed my Generative AI Internship at Codomax (December 2026) — and built a purpose-driven Capstone: **AI Interview & Job-Readiness Copilot**!
+🎓 Thrilled to share that I have completed my Generative AI Internship at Codomax (December 2026) — and built **CapUp**, an AI Interview & Job-Readiness Copilot!
 
 Instead of building a generic chatbot, I focused on a real problem every student and job seeker faces: turning a Resume + Target Job Description into an actionable interview prep plan.
 
-What my Capstone delivers in one workspace:
+What **CapUp** delivers in one workspace:
 1️⃣ Dual-Doc RAG & Skill-Gap Analyzer: Indexes your Resume + Target JD, calculates a match score, surfaces missing keywords, and answers grounded Q&A with similarity bars and chunk citations.
 2️⃣ ATS Bullet Tailor (Prompt Engineering + JSON): Rewrites weak resume bullets with target JD keywords using strict JSON schemas and zero fabricated metrics.
 3️⃣ Mock Interview Coach: Generates gap-targeted technical questions, flashcard model answers, and rubric-scored feedback on your practice responses.
 4️⃣ Multi-Step AI Agent + Persistent Checklist: Runs an `Understand → Decide → Tool → Process → Respond` loop to turn skill gaps into a prioritized prep checklist and exportable Markdown readiness report.
 5️⃣ Multi-Provider LLM APIs & Telemetry: Supports Gemini, OpenAI, and instant Demo Mode with token and USD cost tracking.
 
-🔗 Try the Live Web App: https://avinashpriyan777-prog.github.io/codomax-genai-capstone/
-💻 Capstone GitHub Repo: https://github.com/avinashpriyan777-prog/codomax-genai-capstone
+🔗 Try CapUp Live: https://avinashpriyan777-prog.github.io/capup/
+💻 CapUp GitHub Repo: https://github.com/avinashpriyan777-prog/capup
 💬 Module 03 AI Chat App: https://avinashpriyan777-prog.github.io/codomax-genai-module-03-chat-app/
 
 Huge thanks to Codomax for a practical, hands-on 6-module curriculum covering GenAI Foundations, Prompt Engineering, LLM APIs, RAG, AI Agents, and Production Deployment!
 
-#GenerativeAI #AIInternship #Codomax #RAG #AIAgents #PromptEngineering #LLM #Python #BuildInPublic #CareerTech
+#GenerativeAI #AIInternship #Codomax #CapUp #RAG #AIAgents #PromptEngineering #LLM #Python #BuildInPublic #CareerTech

@@ -1,10 +1,11 @@
-# AI Interview & Job-Readiness Copilot — GenAI Capstone Project
+# CapUp — AI Interview & Job-Readiness Copilot
 
-**Program:** Codomax Generative AI Internship — Module 06 (Capstone)  
-**Live Website:** https://avinashpriyan777-prog.github.io/codomax-genai-capstone/  
+**Program:** Codomax Generative AI Internship — Module 06  
+**Live Website:** https://avinashpriyan777-prog.github.io/capup/  
+**GitHub Repo:** https://github.com/avinashpriyan777-prog/capup  
 
 ## Problem & Purpose
-Candidates applying for technical roles struggle to turn a generic resume and a target job description (JD) into a concrete preparation plan. **AI Interview & Job-Readiness Copilot** solves that end-to-end in one workspace by analyzing resume-to-JD skill gaps, rewriting weak bullets for ATS alignment, simulating gap-targeted mock interviews with rubric scoring, and building a persistent interview prep checklist.
+Candidates applying for technical roles struggle to turn a generic resume and a target job description (JD) into a concrete preparation plan. **CapUp** solves that end-to-end in one workspace by analyzing resume-to-JD skill gaps, rewriting weak bullets for ATS alignment, simulating gap-targeted mock interviews with rubric scoring, and building a persistent interview prep checklist.
 
 ## Architecture Diagram
 ```mermaid

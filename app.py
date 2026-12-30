@@ -9,7 +9,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from capstone_core import JobReadinessCopilot
 
-st.set_page_config(page_title="AI Interview & Job-Readiness Copilot", page_icon="🎯", layout="wide")
+st.set_page_config(page_title="CapUp — AI Interview & Job-Readiness Copilot", page_icon="🎯", layout="wide")
 
 if "copilot" not in st.session_state:
     st.session_state.copilot = JobReadinessCopilot()
@@ -64,7 +64,7 @@ with st.sidebar:
     st.metric("Est. Cost (USD)", f"${t.cost_usd:.5f}")
     st.caption(f"Indexed RAG Chunks: {len(copilot.kb.chunks)}")
 
-st.title("🎯 AI Interview & Job-Readiness Copilot")
+st.title("🎯 CapUp — AI Interview & Job-Readiness Copilot")
 st.caption("Resume + Target Job Description → Gap Analysis (RAG) → ATS Bullet Tailor (Prompt JSON) → Mock Interview → Agent Prep Plan")
 
 tab_fit, tab_ats, tab_interview, tab_agent, tab_tasks = st.tabs(
